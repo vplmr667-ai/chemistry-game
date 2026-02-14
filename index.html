@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لعبة المعادلات الكيميائية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Tajawal', sans-serif; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.6); }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(-5deg); }
+      50% { transform: scale(1.2) rotate(5deg); }
+      75% { transform: scale(1.1) rotate(-3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    
+    .floating { animation: float 3s ease-in-out infinite; }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .shake { animation: shake 0.5s ease-in-out; }
+    .celebrate { animation: celebrate 0.6s ease-in-out; }
+    
+    .molecule {
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      backdrop-filter: blur(10px);
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+    }
+    
+    .option-btn {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .option-btn:hover {
+      transform: translateY(-3px);
+    }
+    
+    .progress-fill {
+      transition: width 0.5s ease-out;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="min-h-full w-full" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);"><!-- Decorative Elements -->
+   <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-20 right-10 w-20 h-20 rounded-full opacity-20 floating" style="background: #6366f1;"></div>
+    <div class="absolute top-40 left-20 w-16 h-16 rounded-full opacity-15 floating" style="background: #22d3d1; animation-delay: 0.5s;"></div>
+    <div class="absolute bottom-32 right-32 w-24 h-24 rounded-full opacity-10 floating" style="background: #f472b6; animation-delay: 1s;"></div>
+    <div class="absolute bottom-20 left-10 w-12 h-12 rounded-full opacity-20 floating" style="background: #fbbf24; animation-delay: 1.5s;"></div>
+   </div><!-- Start Screen -->
+   <div id="startScreen" class="min-h-full flex items-center justify-center p-6">
+    <div class="glass-card rounded-3xl p-8 md:p-12 max-w-2xl w-full text-center shadow-2xl">
+     <div class="mb-6">
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full mb-4 pulse-glow" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+       <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+       </svg>
+      </div>
+     </div>
+     <h1 id="gameTitle" class="text-3xl md:text-4xl font-extrabold mb-4" style="color: #1e1b4b;">لعبة المعادلات الكيميائية</h1>
+     <p id="welcomeMessage" class="text-lg mb-8" style="color: #6b7280;">اختبر معلوماتك في موازنة المعادلات الكيميائية وتعرف على التفاعلات المختلفة!</p>
+     <div class="grid grid-cols-3 gap-4 mb-8">
+      <div class="p-4 rounded-2xl" style="background: linear-gradient(135deg, #ddd6fe, #c4b5fd);">
+       <div class="text-2xl font-bold" style="color: #5b21b6;">
+        10
+       </div>
+       <div class="text-sm" style="color: #7c3aed;">
+        أسئلة
+       </div>
+      </div>
+      <div class="p-4 rounded-2xl" style="background: linear-gradient(135deg, #a5f3fc, #67e8f9);">
+       <div class="text-2xl font-bold" style="color: #0e7490;">
+        14-15
+       </div>
+       <div class="text-sm" style="color: #0891b2;">
+        العمر
+       </div>
+      </div>
+      <div class="p-4 rounded-2xl" style="background: linear-gradient(135deg, #fef08a, #fde047);">
+       <div class="text-2xl font-bold" style="color: #a16207;">
+        ⚗️
+       </div>
+       <div class="text-sm" style="color: #ca8a04;">
+        كيمياء
+       </div>
+      </div>
+     </div><button id="startBtn" class="w-full py-4 px-8 rounded-2xl text-white text-xl font-bold transition-all hover:scale-105 active:scale-95" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);"> ابدأ اللعبة 🚀 </button>
+     <div id="statsPreview" class="mt-6 p-4 rounded-xl" style="background: #f3f4f6;">
+      <p class="text-sm" style="color: #6b7280;">أفضل نتيجة: <span id="bestScore" class="font-bold" style="color: #6366f1;">0/10</span></p>
+     </div>
+    </div>
+   </div><!-- Game Screen -->
+   <div id="gameScreen" class="min-h-full flex flex-col p-4 md:p-6 hidden"><!-- Header -->
+    <div class="glass-card rounded-2xl p-4 mb-4 flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);"><span class="text-white font-bold" id="currentQ">1</span>
+      </div><span style="color: #6b7280;">من 10</span>
+     </div>
+     <div class="flex-1 mx-4">
+      <div class="h-3 rounded-full overflow-hidden" style="background: #e5e7eb;">
+       <div id="progressBar" class="h-full rounded-full progress-fill" style="background: linear-gradient(90deg, #6366f1, #8b5cf6); width: 10%;"></div>
+      </div>
+     </div>
+     <div class="flex items-center gap-2 px-4 py-2 rounded-xl" style="background: #fef3c7;"><span class="text-xl">⭐</span> <span id="scoreDisplay" class="font-bold" style="color: #d97706;">0</span>
+     </div>
+    </div><!-- Question Card -->
+    <div class="flex-1 flex items-center justify-center">
+     <div id="questionCard" class="glass-card rounded-3xl p-6 md:p-8 max-w-3xl w-full shadow-xl">
+      <div class="text-center mb-6"><span class="inline-block px-4 py-2 rounded-full text-sm font-medium mb-4" id="questionType" style="background: #ddd6fe; color: #6d28d9;">موازنة المعادلات</span>
+       <h2 id="questionText" class="text-xl md:text-2xl font-bold mb-2" style="color: #1e1b4b;">ما هي المعاملات الصحيحة لموازنة المعادلة التالية؟</h2>
+       <div id="equationDisplay" class="text-2xl md:text-3xl font-mono p-4 rounded-xl my-4" dir="ltr" style="background: linear-gradient(135deg, #1e1b4b, #312e81); color: #a5b4fc;">
+        H₂ + O₂ → H₂O
+       </div>
+      </div>
+      <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"><!-- Options will be inserted here -->
+      </div>
+      <div id="feedback" class="mt-6 p-4 rounded-xl text-center hidden">
+       <p id="feedbackText" class="font-bold text-lg"></p>
+       <p id="explanationText" class="mt-2 text-sm"></p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Results Screen -->
+   <div id="resultsScreen" class="min-h-full flex items-center justify-center p-6 hidden">
+    <div class="glass-card rounded-3xl p-8 md:p-12 max-w-2xl w-full text-center shadow-2xl">
+     <div id="resultIcon" class="text-8xl mb-6">
+      🏆
+     </div>
+     <h2 id="resultTitle" class="text-3xl font-extrabold mb-4" style="color: #1e1b4b;">أحسنت!</h2>
+     <p id="resultMessage" class="text-lg mb-6" style="color: #6b7280;">لقد أكملت اللعبة بنجاح</p>
+     <div class="grid grid-cols-2 gap-4 mb-8">
+      <div class="p-6 rounded-2xl" style="background: linear-gradient(135deg, #dcfce7, #bbf7d0);">
+       <div id="correctCount" class="text-4xl font-bold" style="color: #15803d;">
+        0
+       </div>
+       <div style="color: #22c55e;">
+        إجابات صحيحة
+       </div>
+      </div>
+      <div class="p-6 rounded-2xl" style="background: linear-gradient(135deg, #fee2e2, #fecaca);">
+       <div id="wrongCount" class="text-4xl font-bold" style="color: #b91c1c;">
+        0
+       </div>
+       <div style="color: #ef4444;">
+        إجابات خاطئة
+       </div>
+      </div>
+     </div>
+     <div class="p-6 rounded-2xl mb-8" style="background: linear-gradient(135deg, #ddd6fe, #c4b5fd);">
+      <div class="text-5xl font-bold" style="color: #5b21b6;">
+       <span id="finalScore">0</span>%
+      </div>
+      <div style="color: #7c3aed;">
+       النتيجة النهائية
+      </div>
+     </div>
+     <div class="flex flex-col gap-3"><button id="playAgainBtn" class="w-full py-4 px-8 rounded-2xl text-white text-xl font-bold transition-all hover:scale-105 active:scale-95" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);"> العب مرة أخرى 🔄 </button> <button id="reviewBtn" class="w-full py-3 px-6 rounded-2xl font-bold transition-all hover:scale-105" style="background: #f3f4f6; color: #6b7280;"> مراجعة الإجابات 📝 </button>
+     </div>
+    </div>
+   </div><!-- Review Screen -->
+   <div id="reviewScreen" class="min-h-full p-4 md:p-6 hidden">
+    <div class="glass-card rounded-2xl p-4 mb-4 flex items-center justify-between">
+     <h2 class="text-xl font-bold" style="color: #1e1b4b;">مراجعة الإجابات</h2><button id="backToResultsBtn" class="px-4 py-2 rounded-xl font-medium transition-all hover:scale-105" style="background: #6366f1; color: white;"> العودة للنتائج </button>
+    </div>
+    <div id="reviewContainer" class="space-y-4"><!-- Review items will be inserted here -->
+    </div>
+   </div>
+  </div>
+  <script>
+    // Questions Database
+    const questions = [
+      {
+        id: "q1",
+        type: "موازنة المعادلات",
+        question: "ما هي المعاملات الصحيحة لموازنة معادلة تكوين الماء؟",
+        equation: "H₂ + O₂ → H₂O",
+        options: [
+          { text: "2H₂ + O₂ → 2H₂O", correct: true },
+          { text: "H₂ + O₂ → H₂O", correct: false },
+          { text: "H₂ + 2O₂ → 2H₂O", correct: false },
+          { text: "4H₂ + O₂ → 2H₂O", correct: false }
+        ],
+        explanation: "نحتاج 4 ذرات هيدروجين و 2 ذرة أكسجين على كلا الجانبين. 2H₂ تعطي 4 ذرات H، و O₂ تعطي 2 ذرة O، وينتج 2H₂O."
+      },
+      {
+        id: "q2",
+        type: "أنواع التفاعلات",
+        question: "ما نوع التفاعل: Zn + CuSO₄ → ZnSO₄ + Cu ؟",
+        equation: "Zn + CuSO₄ → ZnSO₄ + Cu",
+        options: [
+          { text: "تفاعل إحلال بسيط", correct: true },
+          { text: "تفاعل اتحاد", correct: false },
+          { text: "تفاعل تحلل", correct: false },
+          { text: "تفاعل إحلال مزدوج", correct: false }
+        ],
+        explanation: "الزنك يحل محل النحاس في كبريتات النحاس لأنه أكثر نشاطاً، وهذا تفاعل إحلال بسيط."
+      },
+      {
+        id: "q3",
+        type: "موازنة المعادلات",
+        question: "وازن المعادلة: Fe + O₂ → Fe₂O₃",
+        equation: "Fe + O₂ → Fe₂O₃",
+        options: [
+          { text: "4Fe + 3O₂ → 2Fe₂O₃", correct: true },
+          { text: "2Fe + O₂ → Fe₂O₃", correct: false },
+          { text: "Fe + O₂ → Fe₂O₃", correct: false },
+          { text: "2Fe + 3O₂ → 2Fe₂O₃", correct: false }
+        ],
+        explanation: "نحتاج 4 ذرات حديد و 6 ذرات أكسجين. 4Fe + 3O₂ تعطي 4 ذرات Fe و 6 ذرات O، تنتج 2Fe₂O₃."
+      },
+      {
+        id: "q4",
+        type: "التفاعلات الحمضية",
+        question: "ماذا ينتج عن تفاعل حمض الهيدروكلوريك مع هيدروكسيد الصوديوم؟",
+        equation: "HCl + NaOH → ?",
+        options: [
+          { text: "NaCl + H₂O", correct: true },
+          { text: "NaH + ClOH", correct: false },
+          { text: "Na + Cl + H₂O", correct: false },
+          { text: "NaCl + H₂", correct: false }
+        ],
+        explanation: "تفاعل التعادل بين حمض وقاعدة ينتج ملح وماء. HCl + NaOH → NaCl + H₂O"
+      },
+      {
+        id: "q5",
+        type: "موازنة المعادلات",
+        question: "وازن معادلة احتراق الميثان:",
+        equation: "CH₄ + O₂ → CO₂ + H₂O",
+        options: [
+          { text: "CH₄ + 2O₂ → CO₂ + 2H₂O", correct: true },
+          { text: "CH₄ + O₂ → CO₂ + H₂O", correct: false },
+          { text: "2CH₄ + O₂ → 2CO₂ + H₂O", correct: false },
+          { text: "CH₄ + 3O₂ → CO₂ + 2H₂O", correct: false }
+        ],
+        explanation: "الميثان CH₄ يحتوي على 4 ذرات H، فنحتاج 2H₂O. ونحتاج 2O₂ لتوفير 4 ذرات أكسجين."
+      },
+      {
+        id: "q6",
+        type: "أنواع التفاعلات",
+        question: "ما نوع التفاعل: 2H₂O → 2H₂ + O₂ ؟",
+        equation: "2H₂O → 2H₂ + O₂",
+        options: [
+          { text: "تفاعل تحلل", correct: true },
+          { text: "تفاعل اتحاد", correct: false },
+          { text: "تفاعل إحلال", correct: false },
+          { text: "تفاعل احتراق", correct: false }
+        ],
+        explanation: "تفاعل التحلل يحدث عندما ينقسم مركب واحد إلى مركبين أو أكثر، كتحلل الماء كهربائياً."
+      },
+      {
+        id: "q7",
+        type: "موازنة المعادلات",
+        question: "وازن المعادلة: N₂ + H₂ → NH₃",
+        equation: "N₂ + H₂ → NH₃",
+        options: [
+          { text: "N₂ + 3H₂ → 2NH₃", correct: true },
+          { text: "N₂ + H₂ → 2NH₃", correct: false },
+          { text: "2N₂ + 3H₂ → 2NH₃", correct: false },
+          { text: "N₂ + 2H₂ → NH₃", correct: false }
+        ],
+        explanation: "N₂ تحتوي على 2 ذرة نيتروجين، فنحتاج 2NH₃. و 2NH₃ تحتاج 6 ذرات H، أي 3H₂."
+      },
+      {
+        id: "q8",
+        type: "التفاعلات مع الفلزات",
+        question: "ماذا ينتج عن تفاعل الصوديوم مع الماء؟",
+        equation: "Na + H₂O → ?",
+        options: [
+          { text: "NaOH + H₂", correct: true },
+          { text: "Na₂O + H₂", correct: false },
+          { text: "NaH + O₂", correct: false },
+          { text: "Na₂O + H₂O", correct: false }
+        ],
+        explanation: "الفلزات القلوية تتفاعل مع الماء لتعطي هيدروكسيد الفلز وغاز الهيدروجين."
+      },
+      {
+        id: "q9",
+        type: "موازنة المعادلات",
+        question: "وازن معادلة احتراق الإيثانول:",
+        equation: "C₂H₅OH + O₂ → CO₂ + H₂O",
+        options: [
+          { text: "C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O", correct: true },
+          { text: "C₂H₅OH + 2O₂ → 2CO₂ + 2H₂O", correct: false },
+          { text: "C₂H₅OH + O₂ → CO₂ + H₂O", correct: false },
+          { text: "2C₂H₅OH + 3O₂ → 4CO₂ + 3H₂O", correct: false }
+        ],
+        explanation: "الإيثانول C₂H₅OH يحتوي على 2C و 6H و 1O. يحتاج 3O₂ لينتج 2CO₂ + 3H₂O."
+      },
+      {
+        id: "q10",
+        type: "أنواع التفاعلات",
+        question: "ما نوع التفاعل: AgNO₃ + NaCl → AgCl + NaNO₃ ؟",
+        equation: "AgNO₃ + NaCl → AgCl + NaNO₃",
+        options: [
+          { text: "تفاعل إحلال مزدوج", correct: true },
+          { text: "تفاعل إحلال بسيط", correct: false },
+          { text: "تفاعل اتحاد", correct: false },
+          { text: "تفاعل تحلل", correct: false }
+        ],
+        explanation: "في الإحلال المزدوج يتبادل الأيونات بين المركبين. Ag⁺ يتحد مع Cl⁻، و Na⁺ يتحد مع NO₃⁻."
+      }
+    ];
+
+    // Game State
+    let currentQuestion = 0;
+    let score = 0;
+    let answers = [];
+    let allUserAnswers = [];
+    let bestScore = 0;
+
+    // Default Config
+    const defaultConfig = {
+      game_title: "لعبة المعادلات الكيميائية",
+      welcome_message: "اختبر معلوماتك في موازنة المعادلات الكيميائية وتعرف على التفاعلات المختلفة!",
+      primary_color: "#6366f1",
+      secondary_color: "#1e1b4b",
+      accent_color: "#22d3d1",
+      text_color: "#1e1b4b",
+      background_color: "#f3f4f6"
+    };
+
+    let config = { ...defaultConfig };
+
+    // Data Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        const correctAnswers = data.filter(d => d.is_correct).length;
+        const total = data.length;
+        if (total > 0) {
+          const percentage = Math.round((correctAnswers / 10) * 100);
+          if (percentage > bestScore) {
+            bestScore = percentage;
+          }
+        }
+        const bestScoreEl = document.getElementById('bestScore');
+        if (bestScoreEl) {
+          const correctCount = Math.min(data.filter(d => d.is_correct).length, 10);
+          bestScoreEl.textContent = `${correctCount}/10`;
+        }
+      }
+    };
+
+    // Element Handler
+    const elementHandler = {
+      defaultConfig,
+      onConfigChange: async (newConfig) => {
+        config = { ...defaultConfig, ...newConfig };
+        
+        const titleEl = document.getElementById('gameTitle');
+        if (titleEl) titleEl.textContent = config.game_title || defaultConfig.game_title;
+        
+        const welcomeEl = document.getElementById('welcomeMessage');
+        if (welcomeEl) welcomeEl.textContent = config.welcome_message || defaultConfig.welcome_message;
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              config.secondary_color = value;
+              window.elementSdk.setConfig({ secondary_color: value });
+            }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              config.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ["game_title", config.game_title || defaultConfig.game_title],
+        ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+      ])
+    };
+
+    // Initialize SDKs
+    async function initApp() {
+      if (window.elementSdk) {
+        window.elementSdk.init(elementHandler);
+      }
+      
+      if (window.dataSdk) {
+        await window.dataSdk.init(dataHandler);
+      }
+      
+      setupEventListeners();
+    }
+
+    function setupEventListeners() {
+      document.getElementById('startBtn').addEventListener('click', startGame);
+      document.getElementById('playAgainBtn').addEventListener('click', restartGame);
+      document.getElementById('reviewBtn').addEventListener('click', showReview);
+      document.getElementById('backToResultsBtn').addEventListener('click', showResults);
+    }
+
+    function startGame() {
+      currentQuestion = 0;
+      score = 0;
+      answers = [];
+      allUserAnswers = [];
+      
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      document.getElementById('resultsScreen').classList.add('hidden');
+      
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const question = questions[currentQuestion];
+      
+      document.getElementById('currentQ').textContent = currentQuestion + 1;
+      document.getElementById('progressBar').style.width = `${((currentQuestion + 1) / 10) * 100}%`;
+      document.getElementById('scoreDisplay').textContent = score;
+      document.getElementById('questionType').textContent = question.type;
+      document.getElementById('questionText').textContent = question.question;
+      document.getElementById('equationDisplay').textContent = question.equation;
+      
+      const feedback = document.getElementById('feedback');
+      feedback.classList.add('hidden');
+      
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      const shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+      
+      shuffledOptions.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn p-4 rounded-xl text-right font-medium border-2 transition-all';
+        btn.style.cssText = 'background: white; border-color: #e5e7eb; color: #374151;';
+        btn.innerHTML = `
+          <span class="inline-block w-8 h-8 rounded-full text-center leading-8 ml-3" style="background: #f3f4f6; color: #6b7280;">${['أ', 'ب', 'ج', 'د'][index]}</span>
+          <span dir="ltr">${option.text}</span>
+        `;
+        btn.addEventListener('click', () => selectAnswer(option, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    async function selectAnswer(option, btnElement) {
+      const question = questions[currentQuestion];
+      const allBtns = document.querySelectorAll('.option-btn');
+      
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        btn.style.pointerEvents = 'none';
+      });
+      
+      const feedback = document.getElementById('feedback');
+      const feedbackText = document.getElementById('feedbackText');
+      const explanationText = document.getElementById('explanationText');
+      
+      allUserAnswers.push({
+        questionId: question.id,
+        selectedAnswer: option.text,
+        isCorrect: option.correct
+      });
+      
+      if (option.correct) {
+        score++;
+        btnElement.style.cssText = 'background: #dcfce7; border-color: #22c55e; color: #15803d;';
+        btnElement.classList.add('celebrate');
+        feedback.style.cssText = 'background: #dcfce7; color: #15803d;';
+        feedbackText.textContent = '✅ إجابة صحيحة! أحسنت!';
+        answers.push({ id: question.id, correct: true });
+        
+        if (window.dataSdk) {
+          await window.dataSdk.create({
+            question_id: question.id,
+            is_correct: true,
+            answered_at: new Date().toISOString()
+          });
+        }
+      } else {
+        btnElement.style.cssText = 'background: #fee2e2; border-color: #ef4444; color: #b91c1c;';
+        btnElement.classList.add('shake');
+        feedback.style.cssText = 'background: #fee2e2; color: #b91c1c;';
+        feedbackText.textContent = '❌ إجابة خاطئة';
+        answers.push({ id: question.id, correct: false });
+        
+        allBtns.forEach(btn => {
+          if (btn.textContent.includes(question.options.find(o => o.correct).text)) {
+            btn.style.cssText = 'background: #dcfce7; border-color: #22c55e; color: #15803d;';
+          }
+        });
+        
+        if (window.dataSdk) {
+          await window.dataSdk.create({
+            question_id: question.id,
+            is_correct: false,
+            answered_at: new Date().toISOString()
+          });
+        }
+      }
+      
+      explanationText.textContent = question.explanation;
+      feedback.classList.remove('hidden');
+      document.getElementById('scoreDisplay').textContent = score;
+      
+      setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < 10) {
+          showQuestion();
+        } else {
+          showResults();
+        }
+      }, 2500);
+    }
+
+    function showResults() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('reviewScreen').classList.add('hidden');
+      document.getElementById('resultsScreen').classList.remove('hidden');
+      
+      const percentage = Math.round((score / 10) * 100);
+      const correctCount = score;
+      const wrongCount = 10 - score;
+      
+      document.getElementById('correctCount').textContent = correctCount;
+      document.getElementById('wrongCount').textContent = wrongCount;
+      document.getElementById('finalScore').textContent = percentage;
+      
+      let icon, title, message;
+      if (percentage >= 90) {
+        icon = '🏆';
+        title = 'ممتاز!';
+        message = 'أنت عالم كيمياء حقيقي! أداء رائع!';
+      } else if (percentage >= 70) {
+        icon = '🌟';
+        title = 'جيد جداً!';
+        message = 'أداء ممتاز، استمر في التعلم!';
+      } else if (percentage >= 50) {
+        icon = '💪';
+        title = 'جيد!';
+        message = 'بداية جيدة، حاول مرة أخرى للتحسن!';
+      } else {
+        icon = '📚';
+        title = 'حاول مرة أخرى';
+        message = 'راجع المعادلات الكيميائية وحاول مجدداً!';
+      }
+      
+      document.getElementById('resultIcon').textContent = icon;
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultMessage').textContent = message;
+    }
+
+    function showReview() {
+      document.getElementById('resultsScreen').classList.add('hidden');
+      document.getElementById('reviewScreen').classList.remove('hidden');
+      
+      const container = document.getElementById('reviewContainer');
+      container.innerHTML = '';
+      
+      questions.forEach((q, index) => {
+        const userAnswer = allUserAnswers[index];
+        const isCorrect = userAnswer ? userAnswer.isCorrect : false;
+        
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-2xl p-6';
+        card.innerHTML = `
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background: ${isCorrect ? '#dcfce7' : '#fee2e2'};">
+              <span>${isCorrect ? '✅' : '❌'}</span>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2 py-1 rounded-full text-xs" style="background: #ddd6fe; color: #6d28d9;">${q.type}</span>
+                <span class="text-sm" style="color: #6b7280;">سؤال ${index + 1}</span>
+              </div>
+              <p class="font-bold mb-2" style="color: #1e1b4b;">${q.question}</p>
+              <div class="p-3 rounded-lg mb-3 text-center font-mono" dir="ltr" style="background: #f3f4f6; color: #374151;">${q.equation}</div>
+              <div class="space-y-2">
+                <p><span class="font-medium" style="color: #22c55e;">✓ الإجابة الصحيحة:</span> <span dir="ltr">${q.options.find(o => o.correct).text}</span></p>
+                ${userAnswer && !userAnswer.isCorrect ? `<p><span class="font-medium" style="color: #ef4444;">✗ إجابتك:</span> <span dir="ltr">${userAnswer.selectedAnswer}</span></p>` : ''}
+              </div>
+              <p class="mt-3 text-sm p-3 rounded-lg" style="background: #fef3c7; color: #92400e;">${q.explanation}</p>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    // Initialize
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cdcc5d355b3f9e1',t:'MTc3MTA3NDI4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
